@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# downloaded by the installer, not committed
+libmpv-2.dll
+*.7z
+
+# e2e test output
+clips/
+work/
+*.png
+!renamer/assets/*.png
