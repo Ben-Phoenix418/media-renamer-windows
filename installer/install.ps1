@@ -93,7 +93,7 @@ if (-not $NoShortcuts) {
         $lnk.Arguments        = '-m renamer'
         $lnk.WorkingDirectory = $App
         $lnk.IconLocation     = (Join-Path $App 'renamer\assets\icon.ico') + ',0'
-        $lnk.Description      = 'Keyboard-driven video renamer'
+        $lnk.Description      = 'Keyboard-driven video and GIF renamer'
         $lnk.Save()
     }
 }

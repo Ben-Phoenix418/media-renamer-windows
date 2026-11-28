@@ -9,10 +9,11 @@ import os
 import re
 from pathlib import Path
 
-VIDEO_EXTS = frozenset(
+# Animated GIFs play like silent videos in mpv.
+MEDIA_EXTS = frozenset(
     {
         ".mp4", ".mkv", ".avi", ".mov", ".webm", ".m4v", ".wmv", ".flv",
-        ".mpg", ".mpeg", ".ts", ".m2ts", ".mts", ".3gp", ".ogv",
+        ".mpg", ".mpeg", ".ts", ".m2ts", ".mts", ".3gp", ".ogv", ".gif",
     }
 )
 
@@ -30,12 +31,12 @@ def natural_key(text: str) -> list:
     return [int(part) if part.isdigit() else part.casefold() for part in _NUM_SPLIT.split(text)]
 
 
-def is_video(path: Path) -> bool:
-    return path.suffix.lower() in VIDEO_EXTS
+def is_media(path: Path) -> bool:
+    return path.suffix.lower() in MEDIA_EXTS
 
 
 def scan(folder: Path, recursive: bool = True) -> list[Path]:
-    """Return video files under *folder*, naturally sorted by relative path.
+    """Return video and GIF files under *folder*, naturally sorted by relative path.
 
     Hidden files and hidden directories (dot-prefixed) are skipped.
     """
@@ -46,11 +47,11 @@ def scan(folder: Path, recursive: bool = True) -> list[Path]:
             dirs[:] = [d for d in dirs if not d.startswith(".")]
             for name in names:
                 p = Path(root) / name
-                if not name.startswith(".") and is_video(p):
+                if not name.startswith(".") and is_media(p):
                     found.append(p)
     else:
         for p in folder.iterdir():
-            if p.is_file() and not p.name.startswith(".") and is_video(p):
+            if p.is_file() and not p.name.startswith(".") and is_media(p):
                 found.append(p)
 
     def key(p: Path):

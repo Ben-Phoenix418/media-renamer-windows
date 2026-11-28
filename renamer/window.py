@@ -177,7 +177,7 @@ class MainWindow(QMainWindow):
     # -------------------------------------------------------------- folder
     def choose_folder(self) -> None:
         start = str(self.state.folder or self.settings.value("last_folder", str(Path.home())))
-        chosen = QFileDialog.getExistingDirectory(self, "Choose a folder with videos", start)
+        chosen = QFileDialog.getExistingDirectory(self, "Choose a folder with videos or GIFs", start)
         if chosen:
             self.open_folder(Path(chosen))
         else:
@@ -206,9 +206,9 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(f"Media Renamer — {folder}")
         if not entries:
             self.player.stop()
-            self._show_message_state(f"No videos found in {folder}")
+            self._show_message_state(f"No videos or GIFs found in {folder}")
             return
-        self.flash(f"{len(entries)} videos in {folder}")
+        self.flash(f"{len(entries)} files in {folder}")
         self.show_index(0)
 
     # ---------------------------------------------------------- navigation
@@ -304,7 +304,7 @@ class MainWindow(QMainWindow):
         st.entries[st.index] = dst
         self.pending.append(op)
         self.undo_stack.append(op)
-        self.next_file()  # next video is playing before the rename happens
+        self.next_file()  # next file is playing before the rename happens
         QTimer.singleShot(0, lambda: self._attempt(op))
 
     def _attempt(self, op: RenameOp) -> None:

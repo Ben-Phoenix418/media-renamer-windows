@@ -17,16 +17,16 @@ def test_natural_sort():
 
 
 def test_scan_filters_and_orders(tmp_path):
-    for n in ["b10.mkv", "b2.MP4", "notes.txt", ".hidden.mp4", "a.webm"]:
+    for n in ["b10.mkv", "b2.MP4", "notes.txt", ".hidden.mp4", "a.webm", "b3.gif", "c.GIF", "pic.png"]:
         touch(tmp_path / n)
     touch(tmp_path / "sub" / "c1.avi")
     touch(tmp_path / ".git" / "x.mp4")
 
     flat = [p.name for p in scan(tmp_path, recursive=False)]
-    assert flat == ["a.webm", "b2.MP4", "b10.mkv"]
+    assert flat == ["a.webm", "b2.MP4", "b3.gif", "b10.mkv", "c.GIF"]
 
     deep = [p.relative_to(tmp_path).as_posix() for p in scan(tmp_path, recursive=True)]
-    assert deep == ["a.webm", "b2.MP4", "b10.mkv", "sub/c1.avi"]
+    assert deep == ["a.webm", "b2.MP4", "b3.gif", "b10.mkv", "c.GIF", "sub/c1.avi"]
 
 
 @pytest.mark.parametrize(
