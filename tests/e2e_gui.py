@@ -3,7 +3,8 @@
 Usage:  python tests/e2e_gui.py <clips-folder> [<output-folder>]
 
 <clips-folder> must contain clip1.mp4, clip2.mkv, clip10.webm (>= 40 s long,
-used for seeking) and sub/clip3.mp4. They are copied to <output-folder>/work
+used for seeking), clip11.gif (animated, < 2.5 s), clip12.gif (one still frame)
+and sub/clip3.mp4 (make them with tests/make_clips.py). They are copied to <output-folder>/work
 first, so the originals are never renamed. Screenshots go to <output-folder>.
 A real window opens for ~15 s; don't type while it runs.
 Not collected by pytest (no test_ prefix).
@@ -161,17 +162,33 @@ check("Alt+Down seeks -30s", t4 <= t3 - 25, f"{t3:.2f} -> {t4:.2f}")
 check("Ctrl+M mutes", win.player._mpv.mute is True)
 QTest.keyClick(e, Qt.Key.Key_M, Qt.KeyboardModifier.ControlModifier)
 
-# 9. rename clip10, then subfolder clip3, then Done
+# 9. rename clip10, then the animated GIF, skip the still GIF, then subfolder clip3, then Done
 QTest.keyClicks(e, "Middle")
 QTest.keyClick(e, Qt.Key.Key_Return)
 wait(600)
+check("animated GIF shown", e.text() == "clip11" and win.suffix.text() == ".gif", f"{e.text()} {win.suffix.text()}")
+check("mpv playing clip11.gif", str(mpv_path()).endswith("clip11.gif"), str(mpv_path()))
+wait(2800)  # longer than the GIF: it must loop, not stop
+check("animated GIF loops", str(mpv_path()).endswith("clip11.gif") and not win.player._mpv.idle_active
+      and win.player._mpv.time_pos is not None, f"{mpv_path()} t={win.player._mpv.time_pos}")
+shot("04_gif")
+QTest.keyClicks(e, "Loop")
+QTest.keyClick(e, Qt.Key.Key_Return)
+wait(800)
+check("renamed clip11.gif -> Loop.gif", "Loop.gif" in files() and "clip11.gif" not in files(), files())
+check("still GIF shown", e.text() == "clip12" and str(mpv_path()).endswith("clip12.gif"), str(mpv_path()))
+wait(1500)  # stays on screen instead of ending or reloading
+check("still GIF stays loaded", str(mpv_path()).endswith("clip12.gif") and not win.player._mpv.idle_active,
+      str(mpv_path()))
+QTest.keyClick(e, Qt.Key.Key_PageDown)
+wait(400)
 check("subfolder file shown", e.text() == "clip3" and "clip3.mp4" in win.info.text() and "sub" in win.info.text(), win.info.text())
 QTest.keyClicks(e, "Ending")
 QTest.keyClick(e, Qt.Key.Key_Return)
 wait(800)
 check("subfolder file renamed in place", "sub/Ending.mp4" in files(), files())
-check("Done screen", "Done" in win.info.text() and "3 renamed" in win.info.text(), win.info.text())
-shot("04_done")
+check("Done screen", "Done" in win.info.text() and "4 renamed" in win.info.text(), win.info.text())
+shot("05_done")
 
 # 10. undo x2
 QTest.keyClick(e, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
@@ -180,14 +197,14 @@ check("undo restores sub/clip3.mp4", "sub/clip3.mp4" in files() and "sub/Ending.
 check("undo jumps back with old name", e.text() == "clip3" and e.selectedText() == "clip3", e.text())
 QTest.keyClick(e, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
 wait(800)
-check("second undo restores clip10.webm", "clip10.webm" in files() and "Middle.webm" not in files(), files())
-check("on clip10 after undo", e.text() == "clip10", e.text())
+check("second undo restores clip11.gif", "clip11.gif" in files() and "Loop.gif" not in files(), files())
+check("on clip11 after undo", e.text() == "clip11", e.text())
 
 # 11. rename again after undo
 QTest.keyClicks(e, "Again")
 QTest.keyClick(e, Qt.Key.Key_Return)
 wait(600)
-check("rename after undo works", "Again.webm" in files(), files())
+check("rename after undo works", "Again.gif" in files(), files())
 
 print("\nFinal files:", files())
 failed = [n for n, ok in results if not ok]

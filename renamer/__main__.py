@@ -48,7 +48,7 @@ def main() -> int:
 
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     if folder is not None and folder.is_file():
-        folder = folder.parent  # a video dropped on the launcher: open its folder
+        folder = folder.parent  # a file dropped on the launcher: open its folder
     win = MainWindow(folder)
     win.show()
     win.raise_()

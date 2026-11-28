@@ -1,6 +1,6 @@
 # Media Renamer (Windows)
 
-A keyboard-only video renamer for Windows. Open a folder and the first video starts playing, with its name already selected in the text box. Type a new name and press **Enter**. The next video starts playing while the previous file is renamed in the background.
+A keyboard-only video and GIF renamer for Windows. Open a folder and the first file starts playing, with its name already selected in the text box. Type a new name and press **Enter**. The next file starts playing while the previous one is renamed in the background.
 
 Built with Python, PySide6 and libmpv (`python-mpv`).
 
@@ -17,7 +17,7 @@ The installer (`installer/install.ps1`):
 
 After that:
 - Start the app from the Desktop or Start menu shortcut. No console window opens.
-- Drop a folder (or a video) onto the shortcut to open it directly.
+- Drop a folder (or a video or GIF) onto the shortcut to open it directly.
 - After pulling new code, run **`Install or update.bat`** to refresh the installed copy.
 
 To uninstall, delete `%LOCALAPPDATA%\MediaRenamer` and the two shortcuts.
@@ -39,10 +39,11 @@ The text box always keeps focus, so every control is a key combination that neve
 | Ctrl+O | Open another folder |
 
 ## Behaviour
+- Supported files: `.mp4 .mkv .avi .mov .webm .m4v .wmv .flv .mpg .mpeg .ts .m2ts .mts .3gp .ogv .gif`. Animated GIFs loop; still GIFs stay on screen.
 - The extension is hidden and kept automatically.
 - If the new name already exists, nothing is renamed. You get a red error and the text stays so you can fix it. Names that differ only in upper/lower case count as the same file, as Windows treats them.
 - Names that Windows doesn't allow are rejected: `<>:"/\|?*`, trailing dots or spaces, and reserved names like `CON`.
-- Windows locks a video while it's playing. The renamer waits for mpv to release the previous file and retries for up to about 5 s.
+- Windows locks a file while it's playing. The renamer waits for mpv to release the previous file and retries for up to about 5 s.
 - "Include subfolders" scans recursively. Each file is renamed inside its own folder.
 - Files are sorted naturally, so `clip2` comes before `clip10`.
 

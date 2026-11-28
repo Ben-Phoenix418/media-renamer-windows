@@ -31,6 +31,7 @@ class MpvWidget(QWidget):
             script_opts="osc-idlescreen=no",  # no "Drop files here" logo when stopped
             keep_open="yes",
             loop_file="inf",
+            image_display_duration="inf",  # still (one-frame) GIFs just stay on screen
             hr_seek="yes",
             idle="yes",
             force_window="yes",
