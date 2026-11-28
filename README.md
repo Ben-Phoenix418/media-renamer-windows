@@ -66,3 +66,8 @@ The end-to-end GUI test drives the real app with simulated keystrokes, checks th
 .venv\Scripts\python tests\e2e_gui.py clips
 ```
 A window opens for about 15 s; don't type while it runs. The clips are copied to `work\` first, so the originals are never touched.
+
+## License
+MIT. See [LICENSE](LICENSE).
+
+libmpv, which the installer downloads, is a separate project under its own license (LGPL/GPL); it is not part of this repository.
